@@ -1,0 +1,16 @@
+# Build output
+/bin/
+*.exe
+*.test
+*.out
+
+# The pictures and working files made while trying the tool out
+/scratch/
+
+# IDE
+/.vscode/
+/.idea/
+
+# A Go workspace, for building against checkouts of the libraries next door
+/go.work
+/go.work.sum

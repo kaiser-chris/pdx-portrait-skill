@@ -52,6 +52,71 @@ const (
 	SourceNone    Source = "none"
 )
 
+// ErrNoCreator is returned where the portrait creator has never been started,
+// or not since it began to say where it is, or is no longer there.
+var ErrNoCreator = errors.New("the PDX Portrait Creator was not found; start it once, in a version that opens characters, and it is found from then on: https://github.com/kaiser-chris/pdx-portrait-creator/releases")
+
+// Creator is the path of the portrait creator last started, which it keeps in
+// its own settings, whether or not this tool has settings of its own.
+func Creator() (string, error) {
+	base, err := os.UserConfigDir()
+	if err != nil {
+		return "", fmt.Errorf("find the user's configuration folder: %w", err)
+	}
+
+	found, err := creatorFrom(filepath.Join(base, creatorFolderName))
+
+	// The creator from the Microsoft Store moves with every update, and what
+	// it noted is gone until it is started again. Windows keeps a command for
+	// it that stays, which is there before its first start as well.
+	if alias := storeAlias(); errors.Is(err, ErrNoCreator) && isFile(alias) {
+		return alias, nil
+	}
+
+	return found, err
+}
+
+// storeAlias is where Windows keeps the command that starts the creator from
+// the Microsoft Store; elsewhere there is nothing at it.
+func storeAlias() string {
+	local := os.Getenv("LOCALAPPDATA")
+	if local == "" {
+		return ""
+	}
+
+	return filepath.Join(local, "Microsoft", "WindowsApps", "pdx-portrait-creator.exe")
+}
+
+func creatorFrom(dir string) (string, error) {
+	path := filepath.Join(dir, settingsFileName)
+
+	data, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", ErrNoCreator
+	}
+
+	if err != nil {
+		return "", err
+	}
+
+	var settings struct{ Executable string }
+	if err := json.Unmarshal(data, &settings); err != nil {
+		return "", fmt.Errorf("read %s: %w", path, err)
+	}
+
+	if isFile(settings.Executable) {
+		return settings.Executable, nil
+	}
+
+	return "", ErrNoCreator
+}
+
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+
+	return err == nil && !info.IsDir()
+}
+
 // Dir is the folder in the user's configuration directory this tool keeps
 // its settings in.
 func Dir() (string, error) {

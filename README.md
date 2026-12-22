@@ -53,10 +53,15 @@ pdx-portrait render mara.json --reference photo.jpg --crop 0.2,0.05,0.8,0.6
 pdx-portrait render mara.json --gene hairstyles --template all
 pdx-portrait validate mara.json
 pdx-portrait export mara.json --mod path/to/mod --key mara_dna
+pdx-portrait open mara.json
 ```
 
 The folders set in the PDX Portrait Creator are used where none are set here.
 `PDX_PORTRAIT_GAME` names another game folder for one run.
+
+`open` shows the character in the PDX Portrait Creator, to refine it by hand. The creator
+notes where it is whenever it starts, so start it once before; version 1.3.0 and older
+do not. The one from the Microsoft Store works as well.
 
 ## Development
 

@@ -36,6 +36,7 @@ var commands = map[string]command{
 	"render":      {"draw the face, beside a reference picture, or a sheet of a gene's values", runRender},
 	"validate":    {"check a working file for genes that do nothing or that the game does not know", runValidate},
 	"export":      {"write the character into a mod, or as a DNA string or persistent DNA", runExport},
+	"open":        {"open a character in the PDX Portrait Creator, to refine it by hand", runOpen},
 }
 
 // version is set by release builds with -ldflags "-X main.version=1.2.3".

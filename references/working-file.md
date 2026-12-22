@@ -63,7 +63,8 @@ the program. Every field may be left out:
 
 A character is always posed and lit the same, so pictures compare. Only the distance
 of the camera changes, with the size of the head, its hair and its headgear. The
-light is the game's, so colours look warmer or darker than in the palette.
+light is the game's, so colours look warmer or darker than in the palette, and hair
+much lighter.
 
 Every picture of a sheet is labelled with the gene, the template and the value that
 give it. A style that several templates share is drawn once.
@@ -82,3 +83,21 @@ name its key. How depends on the game, so look at how the mod or the game does i
 
 To start from a character the game ships, search the same folder of the game for its
 key and use `new --from character:<key>`.
+
+## Opening in the PDX Portrait Creator
+
+`open <file>` starts the creator last used on this computer with the working file: its
+genes, sex, age and looks. The creator reads the game from its own settings, and refuses
+a file made for another game than those are of. `--print` prints the command instead,
+for PowerShell on Windows and a POSIX shell elsewhere. Exit code 1 means that no creator
+was found.
+
+The creator can be started by hand with any of these as well:
+
+```
+pdx-portrait-creator mara.json
+pdx-portrait-creator --sex female --age 34 "<DNA string>"
+```
+
+The identifier it saves under is the file's name, where that is letters, digits and
+underscores, so `mara_dna.json` is saved as `mara_dna`.

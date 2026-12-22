@@ -40,13 +40,23 @@ ethnicities or clothes the character needs.
 | `genes` | list the genes by category, `--search nose`, or one in full with `--gene <key>` |
 | `ethnicities` | list the ethnicities to start from |
 | `looks` | list the groups of portrait modifiers, and with `--group <group>` their modifiers |
-| `colour` | find the place in the skin, hair or eye palette nearest to a colour |
+| `colour` | find the place in the skin, hair or eye palette nearest to a colour; for hair, with the working file, by drawing it |
 | `set` | change the working file with a JSON object |
 | `render` | draw the face, beside a reference, or a sheet of a gene or of ethnicities |
 | `validate` | find genes that are unknown or change nothing |
 | `export` | write the DNA into a mod, or print it |
+| `open` | open the character in the PDX Portrait Creator for the user to refine by hand |
 
 `<command> -h` lists the flags.
+
+`mara.json` in the examples here is a placeholder. **A command you give the user to run
+must work as it is, from any folder**: write the full path of the wrapper and of a working
+file that exists, quoted, and run it yourself first, unless it opens a window. In PowerShell
+start it with `&`:
+
+```
+& "<skill>\scripts\pdx-portrait.ps1" show "<full path>\mara.json"
+```
 
 ## What the pictures show
 
@@ -123,8 +133,9 @@ mouth, then their details, then colours, hair and beard, then age and skin. Chan
 a few genes a round, name the biggest difference left, and fix that next. Three to
 six rounds are usual. Stop when what is left is smaller than the genes can express.
 
-**Do not guess which way a gene goes.** Its name does not say whether 255 is wider
-or narrower. Look:
+**Do not guess which way a gene goes.** [references/genes.md](references/genes.md) says what
+the genes of Victoria 3 do at 0 and 255, which of them mislead, and which change a face
+most. Look at any other:
 
 ```
 pdx-portrait render mara.json --gene gene_nose_length,gene_nose_size,gene_chin_forward --values 20,127,235 --views profile
@@ -146,25 +157,57 @@ asked for it or named the mod; otherwise offer it, or print the DNA with
 `--dna-string`. Show the user the last picture, name the key and the file that was
 written, and say what could not be matched.
 
+**Then offer to open it in the PDX Portrait Creator**, where the user can refine it by
+hand. Check that the creator is there:
+
+```
+pdx-portrait open mara.json --print
+```
+
+It prints the command that opens the character, and exits with 1 where the creator is
+not installed or has not been started yet: then leave the offer out, or mention where
+to get it. Otherwise make the offer as easy to take as your client allows:
+
+- with a tool that asks the user a question with buttons, ask with one, such as
+  "Open in Portrait Creator", and run `pdx-portrait open mara.json` when it is chosen;
+- otherwise put the printed command in a code block of its own for the user to run, and
+  say that you can open it for them too.
+
+Never open it unasked: it puts a window on the user's screen. The creator does not
+write the working file. To go on from what the user changed there, have them use
+**File > Copy DNA String** and start a working file anew with `new --from dna:<DNA string>`,
+giving the sex and age again, which the string does not hold.
+
 ## Rules worth knowing
 
 - Values run from 0 to 255. 127 is neutral for a morph gene. Values near 0 and 255
-  look like caricatures; most faces stay within about 60 to 195.
+  look like caricatures; most genes stay within about 60 to 195, though a finished face
+  has some six or seven beyond that.
+- **Change enough genes.** The game's own historical characters move about 50 of their 85
+  or so face genes off neutral, by small steps for the most part. A face with 20 changed
+  still looks like the average head.
 - The value of an accessory gene (hair, beard) picks among the accessories of its
   template, so small steps may change nothing and the next one everything.
   `genes --gene <key>` shows how many a template has for each sex.
-- Colours are places in a palette, not RGB. Use `colour --what hair --rgb "#5a3a20"`.
+- Colours are places in a palette, not RGB. For skin and eyes use
+  `colour --what skin --rgb "#c09070"`. **For hair, name the working file**:
+  `colour mara.json --what hair --rgb "#5a3a20"` draws the character's hair to find the
+  place. Hair is drawn much lighter than its palette, so without the file the result is far
+  too light. Pick the hairstyle first, and look again after changing it.
   Sample a reference where it is lit evenly, and check the result with `render`.
 - The features a caricaturist would exaggerate carry the likeness. Be bolder with those
   two or three than with the rest: a timid version of every feature looks like nobody.
-- Eyebrows are painted on the skin and stay dark whatever the hair colour. For light
-  brows use a thin template at a low value.
+- Eyebrows are painted on the skin and stay dark whatever the hair colour. Their value is
+  how dark they are: 110 to 200 is usual, and below 80 they all but vanish. Go that
+  low only for brows that are pale or white in the reference.
+- In Victoria 3 hair is white from the age of 60 on, whatever its colour is set to.
 - Hair on the side away from the light looks darker than it is set.
 - Looks are portrait modifiers the game itself picks by script. They are for
   seeing the character dressed, and are **not** part of the exported DNA.
 - Real people of history are what these games are about; keep them recognisable
   and dignified.
 
-More on both: [references/working-file.md](references/working-file.md) for the file,
+More: [references/genes.md](references/genes.md) for what each gene does,
+[references/working-file.md](references/working-file.md) for the file,
 the changes and the export, [references/faces.md](references/faces.md) for turning a
 reference into genes.
